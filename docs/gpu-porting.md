@@ -82,7 +82,7 @@ answer leaving; nothing in between.
 - Results, not raw data: a region read of a Zarr result, a raster, a summary (kitchen 4e;
   dsp-kitchen's `view::Summary`).
 - Compress what crosses a network (kitchen-wire's chunks: lz4 or zstd).
-- Keep f32 where it is faster or needed: the CPU runtime (half precision is slower there),
+- Keep f32 where it is faster or needed: the CPU backend (half precision is slower there),
   reductions that accumulate (`f64` leaf sums in clustering, `908088e`).
 
 ### P5. Fuse to remove intermediates
@@ -127,7 +127,7 @@ CubeCL autotunes and compiles per problem shape. A new shape mid-session is a st
   maximum only, tail batches padded (`4165505`, `lucem_core::compute::batch`).
 - Tune over every shape inference will meet before a real image does (`tune`, `e34de72`,
   `b13b33d`; `lucem autotune`), with compiled kernels and decisions persisted
-  (`kitchen_compute::configure_runtime`).
+  (`kitchen_compute::configure_backend`).
 - Choices that change results are pinned for reproducible runs (`kitchen_compute::pinning`);
   previews pin a fixed FIR rule instead of benchmarking mid-zoom (`1a8161e`).
 
@@ -168,7 +168,7 @@ A port is a claim that it computes the same thing. State the tolerance, test it,
   ties, `0678191`); summation order kept.
 - Differences reported, not hidden (the spike counts above).
 
-### P11. One implementation for every runtime
+### P11. One implementation for every backend
 
 Kernels take a `Client` and never special-case the device (`kitchen-compute`'s rule): the same
 code on CUDA, wgpu, the CPU and a browser's WebGPU (`aa83846`). Device-specific choices come from
@@ -197,7 +197,7 @@ Each stage ends with its deliverable; a pull request per stage or two.
 | 7. Memory | A budget, reuse, ceilings, the lease it takes (P8) | Peak GPU memory on an 8 GB card stated |
 | 8. Benchmarks | Against upstream: per stage, end to end, peak memory, results compared (spikes, units, objects) | Results committed, docs updated |
 
-Done when: parity holds within the stated tolerance on every runtime; the benchmark is committed
+Done when: parity holds within the stated tolerance on every backend; the benchmark is committed
 with upstream's beside it; it runs within an 8 GB GPU; nothing tunes or allocates in its steady
 state.
 
@@ -217,7 +217,7 @@ state.
 | Interactive models | Run the heavy encoder once per image and keep its output; each interaction runs only the light decoder (Segment Anything 2: the embedding reused by key) | `lucem-model-sam` |
 | Memory | Evict an idle model; a batch size set by the device's memory | `31c097b` |
 | Shipping | A plugin per model (its wheel and binary), `bench` and `tune` commands, its licence checked | `565f9af`, `37614b2` |
-| Parity | Upstream's outputs on fixtures, the tolerance stated per output, checked in CI on the CPU runtime | P10 |
+| Parity | Upstream's outputs on fixtures, the tolerance stated per output, checked in CI on the CPU backend | P10 |
 
 ONNX Runtime is an interim, not a target: Segment Anything 2 runs on it today (`lucem-model-sam`) and is
 the next model to bring to Burn by this table, its encoder first.
