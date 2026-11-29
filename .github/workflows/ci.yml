@@ -1,6 +1,7 @@
 # Builds and tests kitchen-compute on every pull request and push to main and the version
 # branches: without a backend (what a crate that only names a target gets), and on CubeCL's CPU
-# backend (downloads LLVM). GPU backends (wgpu, CUDA, HIP) need a GPU and are tested by hand.
+# backend (downloads LLVM). GPU backends (wgpu, CUDA, HIP) need a GPU: run them on a machine
+# with one (`cargo test --features wgpu`, or `cuda`).
 name: ci
 
 on:
