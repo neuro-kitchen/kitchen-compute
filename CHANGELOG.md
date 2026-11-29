@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.0.1 — unreleased
+## 0.0.1 — 2026-11-29
 
 - **Its own repository** (kitchen's decision 0018): `kitchen-compute` moves out of
   [kitchen](https://github.com/neuro-kitchen/kitchen) with its history. Kitchen and the projects
