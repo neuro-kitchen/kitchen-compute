@@ -1,6 +1,11 @@
 # Changelog
 
-## 0.0.1 — unreleased
+## Unreleased
+
+- **GPU tests on Colab** (`notebooks/gpu-tests.ipynb`), moved from kitchen: kitchen-compute's tests
+  on CUDA on a free T4.
+
+## 0.0.1 — 2026-11-29
 
 - **Its own repository** (kitchen's decision 0018): `kitchen-compute` moves out of
   [kitchen](https://github.com/neuro-kitchen/kitchen) with its history. Kitchen and the projects
