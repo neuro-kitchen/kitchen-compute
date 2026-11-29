@@ -23,6 +23,8 @@
 //! Algorithm crates take a `Client` and use these; they never inspect or special-case the device.
 
 #[cfg(feature = "compute")]
+mod backend;
+#[cfg(feature = "compute")]
 pub mod bench;
 pub mod env;
 mod error;
@@ -31,8 +33,6 @@ pub mod launch;
 pub mod limits;
 #[cfg(feature = "compute")]
 pub mod pinning;
-#[cfg(feature = "compute")]
-mod backend;
 #[cfg(feature = "compute")]
 mod special;
 mod target;
@@ -44,18 +44,18 @@ pub use error::ComputeError;
 pub use limits::{MAX_DEVICE_ELEMENTS, device_elements};
 pub use target::{ComputeTarget, with_target};
 
-#[cfg(feature = "compute")]
-pub use launch::{
-    LaunchGeometry, RowShare, cube_row, element_position, line_position, row_share, tile_point, unit_col, unit_row,
-};
-#[cfg(feature = "compute")]
-pub use pinning::{PinnedChoices, pin_tuned_choices, tuned_choices_pinned};
 #[cfg(all(feature = "compute", target_family = "wasm", feature = "wgpu"))]
 pub use backend::open_browser_gpu;
 #[cfg(feature = "compute")]
 pub use backend::{
     ComputeTask, browser_gpu_lost, configure_backend, exit_now, open_device, release_device_memory, shutdown_devices,
 };
+#[cfg(feature = "compute")]
+pub use launch::{
+    LaunchGeometry, RowShare, cube_row, element_position, line_position, row_share, tile_point, unit_col, unit_row,
+};
+#[cfg(feature = "compute")]
+pub use pinning::{PinnedChoices, pin_tuned_choices, tuned_choices_pinned};
 #[cfg(feature = "compute")]
 pub use special::{NEGATIVE_INFINITY_BITS, POSITIVE_INFINITY_BITS, negative_infinity, positive_infinity};
 
