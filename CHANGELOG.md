@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.0.2 — unreleased
+
+- **On crates.io**, so published libraries can depend on it (lucem's libraries first; a crates.io
+  package cannot depend on git). The crate is unchanged from 0.0.1. The first version is published
+  by hand; later ones through trusted publishing.
+
 ## 0.0.1 — 2026-11-29
 
 - **Its own repository** (kitchen's decision 0018): `kitchen-compute` moves out of
