@@ -2258,6 +2258,7 @@ name = "kitchen-compute"
 version = "0.0.2"
 dependencies = [
  "cubecl",
+ "cudarc",
  "serde",
  "thiserror 2.0.21",
  "tracing",

@@ -26,8 +26,10 @@ pub enum ComputeTarget {
 }
 
 impl ComputeTarget {
-    /// Every backend, in preference order (GPU backends first).
-    pub const ALL: [ComputeTarget; 4] = [Self::Wgpu, Self::Cuda, Self::Hip, Self::Cpu];
+    /// Every backend, in preference order: a GPU vendor's own backend first when its driver
+    /// works (CUDA, HIP: faster than the same GPU through wgpu), then wgpu (any GPU, through
+    /// Vulkan, Metal or DirectX), then the CPU.
+    pub const ALL: [ComputeTarget; 4] = [Self::Cuda, Self::Hip, Self::Wgpu, Self::Cpu];
 
     pub fn name(self) -> &'static str {
         match self {
@@ -80,6 +82,7 @@ impl ComputeTarget {
             {
                 Some("the NVIDIA driver is not loaded")
             }
+            Self::Cuda => cuda_starts(),
             Self::Hip if cfg!(target_os = "linux") && !std::path::Path::new("/dev/kfd").exists() => {
                 Some("the AMD GPU driver (/dev/kfd) is not there")
             }
@@ -87,7 +90,7 @@ impl ComputeTarget {
         }
     }
 
-    /// Usable backends in preference order.
+    /// Usable backends in preference order (CUDA when its driver starts: [`cuda_starts`]).
     pub fn usable() -> Vec<Self> {
         Self::ALL.into_iter().filter(|t| t.is_usable()).collect()
     }
@@ -174,9 +177,47 @@ pub fn with_target<T>(target: ComputeTarget, f: impl FnOnce() -> T) -> T {
     f()
 }
 
+/// Why CUDA's driver does not start here, asked once (`cuInit`): a driver whose kernel module and
+/// library differ (after an update, until a reboot), or a library that is not there. `None`: it
+/// starts. A backend that does not start is not usable, so a program falls back to the next
+/// instead of failing on its first launch.
+#[cfg(feature = "cuda")]
+fn cuda_starts() -> Option<&'static str> {
+    static STARTS: std::sync::OnceLock<Option<&'static str>> = std::sync::OnceLock::new();
+    *STARTS.get_or_init(|| {
+        // Loading the library panics in cudarc when it is not there: that is "not usable" too
+        match std::panic::catch_unwind(cudarc::driver::result::init) {
+            Ok(Ok(())) => None,
+            Ok(Err(e)) if format!("{e:?}").contains("SYSTEM_DRIVER_MISMATCH") => {
+                Some("the NVIDIA driver and its library differ (a driver update waits for a reboot)")
+            }
+            Ok(Err(_)) => Some("the NVIDIA driver did not start CUDA (cuInit failed)"),
+            Err(_) => Some("the CUDA driver library (libcuda) could not be loaded"),
+        }
+    })
+}
+
+/// CUDA is not compiled in: never asked.
+#[cfg(not(feature = "cuda"))]
+fn cuda_starts() -> Option<&'static str> {
+    None
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_vendors_backend_comes_before_wgpu_and_the_cpu_last() {
+        let at = |t| ComputeTarget::ALL.iter().position(|x| *x == t).unwrap();
+        assert!(at(ComputeTarget::Cuda) < at(ComputeTarget::Wgpu));
+        assert!(at(ComputeTarget::Hip) < at(ComputeTarget::Wgpu));
+        assert_eq!(ComputeTarget::ALL.last(), Some(&ComputeTarget::Cpu));
+        // CUDA usable means its driver starts: then it is the first choice
+        if ComputeTarget::Cuda.is_usable() {
+            assert_eq!(ComputeTarget::usable().first(), Some(&ComputeTarget::Cuda));
+        }
+    }
 
     #[test]
     fn parses_names_and_reports_missing_backends() {

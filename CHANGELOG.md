@@ -3,8 +3,12 @@
 ## 0.0.2 — unreleased
 
 - **On crates.io**, so published libraries can depend on it (lucem's libraries first; a crates.io
-  package cannot depend on git). The crate is unchanged from 0.0.1. The first version is published
-  by hand; later ones through trusted publishing.
+  package cannot depend on git). The first version is published by hand; later ones through trusted
+  publishing.
+- **CUDA (or HIP) before wgpu** when no backend is named and its driver works: a program on an
+  NVIDIA GPU took wgpu even where CUDA ran, and ran slower. CUDA counts as usable only when its
+  driver starts (`cuInit`), so a driver whose library differs from its kernel module (after an
+  update, until a reboot) falls back to wgpu instead of failing on the first launch.
 
 ## 0.0.1 — 2026-11-29
 
