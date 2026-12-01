@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.0.2 — unreleased
+## 0.0.2 — 2026-12-01
 
 - **On crates.io**, so published libraries can depend on it (lucem's libraries first; a crates.io
   package cannot depend on git). The first version is published by hand; later ones through trusted
