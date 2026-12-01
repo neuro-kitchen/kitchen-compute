@@ -80,7 +80,8 @@ mod tests {
         assert!(!is_device_lost("channel 40 is outside the recording"));
         set_gpu_lost(false);
         // A failure that is not the device's stays a failure, on the GPU
-        let failed: Result<bool, String> = on_gpu_or_cpu(false, |cpu| if cpu { Ok(true) } else { Err("bad view".into()) });
+        let failed: Result<bool, String> =
+            on_gpu_or_cpu(false, |cpu| if cpu { Ok(true) } else { Err("bad view".into()) });
         assert_eq!(failed, Err("bad view".into()));
         assert!(!gpu_lost());
         // A lost device: the same work again on the CPU, and from then on

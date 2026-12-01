@@ -63,11 +63,11 @@ pub use backend::{
 #[cfg(feature = "compute")]
 pub use budget::{DeviceBudget, Holder, device_limit, size_class};
 #[cfg(feature = "compute")]
-pub use memory::device_memory;
-#[cfg(feature = "compute")]
 pub use launch::{
     LaunchGeometry, RowShare, cube_row, element_position, line_position, row_share, tile_point, unit_col, unit_row,
 };
+#[cfg(feature = "compute")]
+pub use memory::device_memory;
 #[cfg(feature = "compute")]
 pub use pinning::{PinnedChoices, pin_tuned_choices, tuned_choices_pinned};
 #[cfg(feature = "compute")]
