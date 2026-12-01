@@ -1,7 +1,17 @@
 # Changelog
 
-## 0.0.2 — 2026-12-01
+All notable changes to kitchen-compute are written here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow
+[Semantic Versioning](https://semver.org/). The release notes of a tag are its section here.
 
+## [Unreleased]
+
+## [0.0.2] - 2026-12-01
+
+- **Releases from a tag** (`.github/workflows/release.yml`, as kitchen's): the tag is checked against
+  the version and the changelog, the crate is packaged and checked with cargo-deny, published
+  through trusted publishing after approval in the `crates-io` environment, and the GitHub release
+  takes its notes from this file. CI packages the crate on every change.
 - **On crates.io**, so published libraries can depend on it (lucem's libraries first; a crates.io
   package cannot depend on git). The first version is published by hand; later ones through trusted
   publishing.
@@ -20,7 +30,7 @@
   `format_bytes`): the backend's figure, else `nvidia-smi` or AMD's `mem_info_vram_total`, for
   wgpu on Vulkan, which reports none.
 
-## 0.0.1 — 2026-11-29
+## [0.0.1] - 2026-11-29
 
 - **Its own repository** (kitchen's decision 0018): `kitchen-compute` moves out of
   [kitchen](https://github.com/neuro-kitchen/kitchen) with its history. Kitchen and the projects

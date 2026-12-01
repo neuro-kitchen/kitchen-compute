@@ -15,6 +15,23 @@ them. See kitchen's decision
 
 Status: early work in progress.
 
+## Using it
+
+From crates.io (`cargo add kitchen-compute`), or from a release tag:
+
+```toml
+kitchen-compute = { git = "https://github.com/neuro-kitchen/kitchen-compute", tag = "v0.0.2" }
+```
+
+## Releasing
+
+1. On a `versions/v<x.y.z>` branch: set `version` in `Cargo.toml`, date the version's section in
+   `CHANGELOG.md` (`## [x.y.z] - YYYY-MM-DD`), merge the pull request into `main`.
+2. Tag `main` (signed) and push it: `git tag -s vx.y.z -m vx.y.z && git push origin vx.y.z`.
+3. The release workflow checks the tag, the changelog and the package, then waits for approval in
+   the `crates-io` environment, publishes through trusted publishing and makes the GitHub release
+   from the changelog section.
+
 ## License
 
 MIT or Apache-2.0, at your option.
