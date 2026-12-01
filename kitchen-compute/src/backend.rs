@@ -292,7 +292,17 @@ mod tests {
     #[test]
     #[cfg(target_os = "linux")]
     fn shutdown_stops_the_device_threads() {
-        let Some(target) = ComputeTarget::for_tests().into_iter().find(|t| *t != ComputeTarget::Cpu) else { return };
+        // wgpu's runner threads are the device's own; CUDA's driver keeps threads of its own
+        // (cuInit), so the count would not fall with the device
+        let targets = ComputeTarget::for_tests();
+        let Some(target) = targets
+            .iter()
+            .copied()
+            .find(|t| *t == ComputeTarget::Wgpu)
+            .or_else(|| targets.iter().copied().find(|t| !matches!(t, ComputeTarget::Cpu | ComputeTarget::Cuda)))
+        else {
+            return;
+        };
         let client = target.client().unwrap();
         let data: Vec<u8> = (0..64u8).collect();
         let handle = client.create(cubecl::bytes::Bytes::from_bytes_vec(data.clone()));

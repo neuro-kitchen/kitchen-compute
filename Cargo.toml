@@ -6,12 +6,12 @@ members = [
 ]
 
 [workspace.package]
-version = "0.0.1"
+version = "0.0.2"
 edition = "2024"
 rust-version = "1.95"
 authors = ["jesusdpa1"]
 license = "MIT OR Apache-2.0"
-publish = false
+publish = true
 
 [workspace.dependencies]
 # CubeCL is pinned here, and only here: the projects take it through kitchen-compute's re-export

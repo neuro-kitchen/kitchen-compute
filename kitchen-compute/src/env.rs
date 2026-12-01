@@ -12,6 +12,7 @@
 //! | `<PREFIX>_TEST_BACKENDS` | [`ComputeTarget::for_tests`](crate::ComputeTarget::for_tests) | comma-separated backends tests run on |
 //! | `<PREFIX>_KERNEL_CACHE` | `configure_backend` | `0` turns off the compiled-kernel cache |
 //! | `<PREFIX>_CACHE_DIR` | `configure_backend` | directory of CubeCL's caches |
+//! | `<PREFIX>_DEVICE_MEMORY` | `budget::device_limit` | the device-memory budget (`6GiB`, `512MiB`, bytes) |
 
 use std::sync::OnceLock;
 
@@ -30,6 +31,8 @@ pub const TEST_RUNTIMES: &str = "TEST_RUNTIMES";
 pub const KERNEL_CACHE: &str = "KERNEL_CACHE";
 /// Suffix of the variable that moves CubeCL's caches.
 pub const CACHE_DIR: &str = "CACHE_DIR";
+/// Suffix of the variable that sets the device-memory budget.
+pub const DEVICE_MEMORY: &str = "DEVICE_MEMORY";
 
 static PREFIX: OnceLock<&'static str> = OnceLock::new();
 
