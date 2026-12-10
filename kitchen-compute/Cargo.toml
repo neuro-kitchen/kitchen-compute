@@ -20,13 +20,14 @@ repository = "https://github.com/neuro-kitchen/kitchen-compute"
 default = []
 # The compute layer itself (CubeCL), without choosing a backend
 compute = ["dep:cubecl", "dep:tracing", "dep:web-time"]
-wgpu = ["compute", "cubecl/wgpu"]
+wgpu = ["compute", "cubecl/wgpu", "dep:cubecl-runtime"]
 cpu = ["compute", "cubecl/cpu"]
 cuda = ["compute", "cubecl/cuda", "dep:cudarc"]
 hip = ["compute", "cubecl/hip"]
 
 [dependencies]
 cubecl = { workspace = true, optional = true }
+cubecl-runtime = { workspace = true, optional = true }
 serde.workspace = true
 thiserror.workspace = true
 tracing = { workspace = true, optional = true }

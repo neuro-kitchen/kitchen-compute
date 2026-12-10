@@ -6,6 +6,15 @@ All notable changes to kitchen-compute are written here. The format follows
 
 ## [Unreleased]
 
+## [0.0.3] - 2026-12-10
+
+- **No GPU, no panic: the CPU backend runs instead.** wgpu counts as usable only when it finds a GPU
+  adapter (cubecl-wgpu's own probe, under its instance lock); a machine with none, or with only a
+  software rasterizer (llvmpipe, lavapipe, WARP), falls back to the CPU backend, which runs kernels
+  faster. Without the CPU backend compiled in, wgpu is still tried. `ComputeTarget::checked`
+  says why (`NoDriver`). Test: `without_a_gpu_wgpu_steps_aside_for_the_cpu` (run it with
+  `VK_ICD_FILENAMES=/nonexistent` to see the fallback).
+
 ## [0.0.2] - 2026-12-01
 
 - **Releases from a tag** (`.github/workflows/release.yml`, as kitchen's): the tag is checked against
