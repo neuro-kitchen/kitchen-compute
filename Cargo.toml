@@ -6,7 +6,7 @@ members = [
 ]
 
 [workspace.package]
-version = "0.0.2"
+version = "0.0.3"
 edition = "2024"
 rust-version = "1.95"
 authors = ["jesusdpa1"]
@@ -16,6 +16,8 @@ publish = true
 [workspace.dependencies]
 # CubeCL is pinned here, and only here: the projects take it through kitchen-compute's re-export
 cubecl = { version = "0.11.4", default-features = false, features = ["std", "stdlib", "persistence"] }
+# Its Runtime trait (asked whether wgpu has a GPU), which cubecl does not re-export
+cubecl-runtime = { version = "0.11.4", default-features = false }
 serde = { version = "1.0.229", features = ["derive"] }
 thiserror = "2.0.21"
 tracing = "0.1.44"

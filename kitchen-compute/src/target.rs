@@ -86,6 +86,7 @@ impl ComputeTarget {
             Self::Hip if cfg!(target_os = "linux") && !std::path::Path::new("/dev/kfd").exists() => {
                 Some("the AMD GPU driver (/dev/kfd) is not there")
             }
+            Self::Wgpu => wgpu_has_gpu(),
             _ => None,
         }
     }
@@ -197,6 +198,35 @@ fn cuda_starts() -> Option<&'static str> {
     })
 }
 
+/// Whether wgpu finds a GPU here (cubecl-wgpu's own probe, under its instance lock: the Vulkan
+/// loader crashes when instances come and go on several threads). A machine with none, or with
+/// only a software rasterizer (llvmpipe, lavapipe, WARP), falls back to the CPU backend, which runs
+/// kernels faster than a rasterizer does; without the CPU backend compiled in, wgpu is still
+/// tried. In a browser the page opens WebGPU itself (`open_browser_gpu`) and says when it has none.
+#[cfg(all(feature = "wgpu", not(target_family = "wasm")))]
+fn wgpu_has_gpu() -> Option<&'static str> {
+    static HAS: std::sync::OnceLock<Option<&'static str>> = std::sync::OnceLock::new();
+    *HAS.get_or_init(|| {
+        if !cfg!(feature = "cpu") {
+            return None;
+        }
+        // The probe should not panic; if a driver makes it, that is "no GPU" too
+        let found =
+            std::panic::catch_unwind(<cubecl::wgpu::WgpuRuntime as cubecl_runtime::runtime::Runtime>::is_available);
+        match found {
+            Ok(true) => None,
+            Ok(false) => Some("no GPU adapter (none, or only a software one): the CPU backend runs instead"),
+            Err(_) => Some("the GPU driver failed while being asked for adapters"),
+        }
+    })
+}
+
+/// wgpu not compiled in, or in a browser: never asked here.
+#[cfg(not(all(feature = "wgpu", not(target_family = "wasm"))))]
+fn wgpu_has_gpu() -> Option<&'static str> {
+    None
+}
+
 /// CUDA is not compiled in: never asked.
 #[cfg(not(feature = "cuda"))]
 fn cuda_starts() -> Option<&'static str> {
@@ -206,6 +236,21 @@ fn cuda_starts() -> Option<&'static str> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// wgpu counts only with a GPU; without one the CPU backend is chosen (run with the GPU's
+    /// drivers hidden, `VK_ICD_FILENAMES=/nonexistent`, to see the fallback).
+    #[cfg(all(feature = "wgpu", feature = "cpu"))]
+    #[test]
+    fn without_a_gpu_wgpu_steps_aside_for_the_cpu() {
+        let gpu = <cubecl::wgpu::WgpuRuntime as cubecl_runtime::runtime::Runtime>::is_available();
+        assert_eq!(ComputeTarget::Wgpu.is_usable(), gpu);
+        let usable = ComputeTarget::usable();
+        eprintln!("wgpu has a GPU: {gpu}; usable: {usable:?}");
+        if !gpu && !ComputeTarget::Cuda.is_usable() && !ComputeTarget::Hip.is_usable() {
+            assert_eq!(usable.first(), Some(&ComputeTarget::Cpu));
+            assert!(matches!(ComputeTarget::Wgpu.checked(), Err(ComputeError::NoDriver(..))));
+        }
+    }
 
     #[test]
     fn a_vendors_backend_comes_before_wgpu_and_the_cpu_last() {
